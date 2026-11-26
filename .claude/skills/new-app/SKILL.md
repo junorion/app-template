@@ -5,8 +5,8 @@ description: 새 앱을 시작한다 — app-template 템플릿으로 GitHub 저
 
 # 새 앱 시작
 
-작업 공간: `/home/noble/app_development/` (git 아님). 앱마다 그 아래 디렉토리 = 저장소 하나.
-템플릿: `junorion/app-template` (로컬 `/home/noble/app_development/hub/`).
+작업 공간: `~/app_development/` (git 아님). 앱마다 그 아래 디렉토리 = 저장소 하나.
+템플릿: `junorion/app-template` (로컬 `~/app_development/hub/`).
 
 ## 1. 정할 것
 
@@ -22,7 +22,7 @@ description: 새 앱을 시작한다 — app-template 템플릿으로 GitHub 저
 ## 2. 만들기
 
 ```sh
-cd /home/noble/app_development
+cd ~/app_development
 gh repo create junorion/<앱-id> --public --template junorion/app-template --clone
 cd <앱-id>
 git config user.name junorion && git config user.email junorion@gmail.com

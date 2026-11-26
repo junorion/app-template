@@ -1,12 +1,12 @@
 ---
 name: web-verify
-description: 웹앱(index.html) 화면·로직을 WSL2 에서 검증한다 — 헤드리스 Chrome 으로 폰/태블릿 너비 라이트·다크 스크린샷, 레이아웃 측정, CSS 토큰 점검, Node 스텁 테스트. 화면에 보이는 변경이나 로직 변경을 커밋하기 전에 쓴다.
+description: 웹앱(index.html) 화면·로직을 맥에서 검증한다 — 헤드리스 Chrome 으로 폰/태블릿 너비 라이트·다크 스크린샷, 레이아웃 측정, CSS 토큰 점검, Node 스텁 테스트. 화면에 보이는 변경이나 로직 변경을 커밋하기 전에 쓴다.
 ---
 
-# 웹앱 검증 (WSL2)
+# 웹앱 검증 (맥)
 
-WSL 에는 브라우저가 없어서 Windows 의 Chrome 을 헤드리스로 부른다
-(`/mnt/c/Program Files/Google/Chrome/Application/chrome.exe`). 스크립트는 이 skill 의 `scripts/`.
+맥의 Chrome 을 헤드리스로 부른다(`/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`,
+스크립트는 환경 변수 `CHROME` 로 바꿀 수 있다). 스크립트는 이 skill 의 `scripts/`.
 
 ## 1. 스크린샷 — 눈으로 확인
 
@@ -24,14 +24,13 @@ bash $S/shot.sh index.html <스크래치>/shot-tablet.png 800 1280 light
 - **iframe 안에서 데이터를 비동기로 불러오는 페이지(fetch 후 canvas 그리기 등)는 빈 화면으로 찍힌다.**
   가상 시간이 iframe 의 로딩을 기다려 주지 않는다. 이럴 때는 iframe 없이 폭 500px 로 직접 찍는다
   (500 < 640 이라 휴대폰 배치 판정에는 충분하다):
-  `chrome.exe --headless=new --force-device-scale-factor=1 --virtual-time-budget=10000 --window-size=500,1000 --screenshot=... <URL>`
+  `"$CHROME" --headless=new --force-device-scale-factor=1 --virtual-time-budget=10000 --window-size=500,1000 --screenshot=... <URL>`
 - 정적 빌드(Next.js export 등)는 `/_next/…` 같은 루트 경로를 쓰므로 `file://` 로 안 열린다. 서버로 띄우고
-  URL 을 준다. **Windows 의 Chrome 은 WSL 의 127.0.0.1 에 닿지 않는다** → WSL IP 에 묶는다:
-  `python3 -m http.server 8123 --bind $(ip -4 addr show eth0 | grep -o 'inet [0-9.]*' | cut -d' ' -f2)`.
-  이 주소는 보안 출처가 아니라 위치·카메라 API 는 막힌다(앱은 대체값으로 그려진다).
+  URL 을 준다: `python3 -m http.server 8123 --bind 127.0.0.1` → `http://localhost:8123/`.
+  localhost 는 보안 출처라 위치·카메라 API 도 열린다(권한 대화상자는 2-1 처럼 사본에서 덮어쓴다).
   서버를 끌 때 `pkill -f "^python3 -m http.server 8123"` 처럼 **명령 시작을 고정**한다 — 그냥 패턴을 쓰면
   pkill 을 실행한 셸 자신이 걸려 죽는다.
-- `--window-size` 는 Windows 배율 때문에 CSS 픽셀과 어긋난다 → `--force-device-scale-factor=1` 로 고정.
+- `--window-size` 는 레티나 배율 때문에 CSS 픽셀과 어긋난다 → `--force-device-scale-factor=1` 로 고정.
 - **작은 스크린샷에서 글자 색을 눈으로 판단하지 말 것.** 서브픽셀 안티에일리어싱 때문에
   흰 글자가 빨갛게 보이기도 한다. 의심되면 PNG 픽셀 값을 직접 읽는다
   (`app-icon/scripts/png_resize.py` 의 `read_png`).
@@ -45,15 +44,15 @@ p.textContent=JSON.stringify({sw:document.documentElement.scrollWidth,cw:documen
 board:document.querySelector("main").getBoundingClientRect()});document.body.append(p)})</script>
 ```
 ```sh
-"/mnt/c/Program Files/Google/Chrome/Application/chrome.exe" --headless=new --disable-gpu \
-  --virtual-time-budget=1500 --dump-dom "file:///$(wslpath -w copy.html | tr '\\' '/')" | grep -o '<pre id="m">.*</pre>'
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu \
+  --virtual-time-budget=1500 --dump-dom "file://$PWD/copy.html" | grep -o '<pre id="m">.*</pre>'
 ```
 폰 너비 측정은 `shot.sh` 처럼 iframe 에 넣고 `postMessage` 로 받는다. `sw == cw` 면 가로 넘침 없음.
 
 ## 2-1. 카메라·센서를 쓰는 화면 (AR 등)
 
 starmap AR 을 검증하며 확인한 것(2026-10-29):
-- 보안 출처가 필요하면 `--unsafely-treat-insecure-origin-as-secure=http://<WSL IP>:<포트>` 와 `--user-data-dir`.
+- 보안 출처가 필요하면 `http://localhost:<포트>` 로 띄운다(다른 주소면 `--unsafely-treat-insecure-origin-as-secure=<주소>` 와 `--user-data-dir`).
   이때 **위치 권한 대화상자가 끝나지 않아** 앱이 기다리기만 한다 → 페이지 사본 `<head>` 에서
   `navigator.geolocation.getCurrentPosition` 을 바로 실패하게 덮어쓴다.
 - 방향 센서는 사본에서 `new DeviceOrientationEvent("deviceorientationabsolute", {alpha, beta, gamma, absolute: true})`
@@ -95,5 +94,5 @@ node test/run.js
 
 ## 6. 사용자에게 보여줄 때
 
-리눅스 경로와 Windows 경로를 함께 준다: `explorer.exe "$(wslpath -w <경로>)"` 로 바로 열 수도 있다.
+절대 경로를 준다. `open <경로>` 로 맥에서 바로 열 수도 있다.
 실기기에서만 확인되는 것(터치 감, 진동, 홈 화면 추가)은 그렇다고 밝히고 확인을 부탁한다.

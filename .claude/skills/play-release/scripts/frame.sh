@@ -38,7 +38,7 @@ h = h.replace("const q=new URLSearchParams(location.search);",
 open(dst, 'w', encoding='utf-8').write(h)
 PY
   dst="$out/screenshot-$suffix$n.png"
-  SHOT_WAIT_MS=3000 bash "$shot" "$page" "$dst" 1080 1920 >/dev/null </dev/null   # chrome.exe 가 stdin(문구 파일)을 먹지 않게
+  SHOT_WAIT_MS=3000 bash "$shot" "$page" "$dst" 1080 1920 >/dev/null </dev/null   # Chrome 이 stdin(문구 파일)을 먹지 않게
   rm -f "$page"
   echo "$dst  ← $(basename "$img")"
 done < "$cap"

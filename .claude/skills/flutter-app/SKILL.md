@@ -11,11 +11,11 @@ description: Flutter 앱을 시작하고 빌드한다 — flutter create 후 app
 ## 환경
 
 ```sh
-export PATH=~/toolchain/flutter/bin:$PATH
-export JAVA_HOME=~/toolchain/jdk-17.0.20.1+1
+# flutter 는 Homebrew cask(/opt/homebrew/bin/flutter). JAVA_HOME·ANDROID_HOME 은 ~/.zshrc 에 있다
+export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
 ```
-`flutter config` 에 Android SDK(`~/Android/sdk`)·JDK 가 지정돼 있다. 첫 APK 빌드 때 Gradle 이 NDK 를 받느라 5분쯤 걸린다.
-에뮬레이터는 없다 — 로직은 `flutter test`, 화면은 골든 스크린샷, 실제 동작은 시험폰(`device`).
+`flutter config` 에 Android SDK(`$ANDROID_HOME`)·JDK 가 지정돼 있다. 첫 APK 빌드 때 Gradle 이 NDK 를 받느라 5분쯤 걸린다.
+로직은 `flutter test`, 화면은 골든 스크린샷이나 에뮬레이터(`flutter emulators`), 진동·센서·백그라운드 동작은 시험폰(`device`).
 
 ## 시작
 

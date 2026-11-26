@@ -5,7 +5,7 @@ description: 앱 아이콘(icon-512.png, icon-192.png)과 안드로이드 네이
 
 # 앱 아이콘 만들기
 
-WSL 에 이미지 라이브러리(PIL, ImageMagick)가 없다. 그래서 아이콘을 **HTML/SVG 로 그리고**
+이미지 라이브러리(PIL, ImageMagick)에 기대지 않는다. 그래서 아이콘을 **HTML/SVG 로 그리고**
 Chrome 으로 찍은 뒤, `zlib`/`struct` 만 쓰는 파이썬으로 RGBA 변환·축소한다.
 
 ```sh

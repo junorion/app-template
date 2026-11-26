@@ -1,19 +1,18 @@
 ---
 name: device
-description: USB 로 연결한 안드로이드 시험폰을 WSL2 에서 다룬다 — Windows adb.exe, 설치(서명 충돌 시 지우지 않기), 스크린샷, 화면 글자로 누르기, 화면 켜 둠, logcat, 화면 녹화(record.sh), APK LAN 공유. 실기기에 설치·확인·촬영할 때 쓴다.
+description: USB 로 연결한 안드로이드 시험폰을 맥에서 다룬다 — SDK adb, 설치(서명 충돌 시 지우지 않기), 스크린샷, 화면 글자로 누르기, 화면 켜 둠, logcat, 화면 녹화(record.sh), APK LAN 공유. 실기기에 설치·확인·촬영할 때 쓴다.
 ---
 
-# 실기기 다루기 (WSL2 + USB)
+# 실기기 다루기 (맥 + USB)
 
-에뮬레이터는 쓸 수 없다(`/dev/kvm` 권한 없음). 실기기 확인은 USB 로 연결한 폰에서 한다.
+맥에서는 에뮬레이터도 쓸 수 있다(Apple Silicon → arm64 시스템 이미지, `emulator`·`system-images;android-36;google_apis;arm64-v8a` 를
+`sdkmanager` 로 받는다). 다만 진동·센서·실제 터치 감·삼성 기기 동작은 실기기에서 확인한다.
 기기 목록과 특성(진동 없는 태블릿, 주 시험폰 등)은 메모리의 테스트 기기 항목을 본다.
 
-## adb 는 Windows 쪽을 쓴다
+## adb
 
-WSL 은 USB 장치를 못 본다. `/mnt/c/Users/junor/platform-tools/adb.exe` 를 쓴다.
-WSL 의 `~/Android/sdk/platform-tools/adb` 서버를 먼저 띄우면 5037 포트가 겹쳐 "protocol fault" 가 난다.
-그랬다면 WSL 쪽에서 `adb kill-server` 를 한 번 하고 다시 Windows adb 로.
-`adb.exe` 에 넘기는 PC 경로는 Windows 경로(`wslpath -w`)여야 한다. `/sdcard/...` 같은 기기 경로는 그대로.
+`$ANDROID_HOME/platform-tools/adb`(`~/Library/Android/sdk/platform-tools/adb`)를 쓴다. 스크립트는 환경 변수 `ADB` 로 바꿀 수 있다.
+adb 키(`~/.android/adbkey`)는 WSL 에서 옮겨 와서, 전에 허용한 폰은 다시 묻지 않는다.
 
 연결이 안 되면 사용자에게: 폰을 USB 로 꽂고 → 폰에 뜬 "USB 디버깅을 허용하시겠습니까?" 에서 **허용**
 (처음 연결한 PC 면 "이 컴퓨터에서 항상 허용" 체크). 개발자 옵션이 꺼져 있으면 설정 → 휴대전화 정보 →
@@ -32,7 +31,7 @@ $P stayon / restore      # 작업 중 화면 켜 둠 / 원래 값으로
 $P log com.junorion.x    # 그 앱 logcat
 $P share                 # apk-share 폴더를 LAN 에 공유
 ```
-그 밖의 조작은 `adb.exe shell input tap X Y`, `input swipe`, `input keyevent KEYCODE_HOME|KEYCODE_BACK`,
+그 밖의 조작은 `adb shell input tap X Y`, `input swipe`, `input keyevent KEYCODE_HOME|KEYCODE_BACK`,
 `cmd statusbar expand-notifications|collapse`, `am start -n <패키지>/.MainActivity`, `am force-stop <패키지>`.
 
 ## 설치: 절대 지우지 않는다
@@ -60,7 +59,7 @@ $P share                 # apk-share 폴더를 LAN 에 공유
 R=.claude/skills/device/scripts/record.sh
 $R start <이름> [최대초]   # 기기 안에서 screenrecord 시작 + 화면 켜 둠
 # ... adb 로 조작 ...
-$R stop <이름>             # → C:\Users\junor\apk-share\fgs-videos\<이름>.mp4, 화면 설정 되돌림
+$R stop <이름>             # → ~/apk-share/fgs-videos/<이름>.mp4, 화면 설정 되돌림
 $R frames <mp4> [1,4,7]    # 여러 시점 장면을 한 장으로 → Read 로 확인
 ```
 - `screenrecord` 는 **소리를 녹음하지 않고**, 한 번에 최대 180초다.
@@ -70,13 +69,13 @@ $R frames <mp4> [1,4,7]    # 여러 시점 장면을 한 장으로 → Read 로 
 
 ## 폰으로 파일 보내기 (USB 가 없을 때)
 
-`phone.sh share` 가 Windows Python 으로 `C:\Users\junor\apk-share` 를 8000 포트에 공유한다.
-사용자는 폰 Chrome 에서 `http://<PC IP>:8000/` 을 열어 APK 를 받는다(같은 Wi-Fi).
+`phone.sh share` 가 `python3 -m http.server` 로 `~/apk-share` 를 8000 포트에 공유한다(끄기: `pkill -f '^python3 -m http.server 8000'`).
+사용자는 폰 Chrome 에서 `http://<맥 IP>:8000/` 을 열어 APK 를 받는다(같은 Wi-Fi). 처음에는 macOS 방화벽이 수신 허용을 물을 수 있다.
 - 시험 APK 는 버전 없는 고정 이름(`<앱-id>.apk`)으로 덮어쓴다.
 - 브라우저로 받은 APK 는 옛 파일이 남아 업데이트가 안 된 것처럼 보일 수 있다. USB 가 되면 `install` 로.
-- 레이아웃 스크린샷도 이 폴더 아래 `<주제>/index.html` 로 모아 두면 사용자가 PC·폰에서 본다.
+- 레이아웃 스크린샷도 이 폴더 아래 `<주제>/index.html` 로 모아 두면 사용자가 맥·폰에서 본다.
 
 ## 로그
 
-`$P log <패키지>` 는 앱이 실행 중이어야 한다. 시작하자마자 죽는 앱은 `adb.exe logcat -v time -d | grep -E 'FATAL|AndroidRuntime' -A 20`
+`$P log <패키지>` 는 앱이 실행 중이어야 한다. 시작하자마자 죽는 앱은 `adb logcat -v time -d | grep -E 'FATAL|AndroidRuntime' -A 20`
 으로 마지막 충돌을 본다. 릴리스 빌드에서만 죽으면 R8 축소부터 의심한다(`android-build`, `flutter-app`).

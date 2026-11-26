@@ -1,6 +1,6 @@
 // 화면 스크린샷을 골든 테스트로 찍는다 — 실기기 없이 레이아웃을 보여 주거나 영어 화면을 찍을 때.
 //   flutter test --update-goldens --tags screenshot test/screenshot_test.dart   → test/goldens/<이름>.png
-// 테스트 환경 기본 글꼴(Ahem)은 글자가 네모로 나온다. 그래서 Windows 맑은 고딕을 'Roboto' 로,
+// 테스트 환경 기본 글꼴(Ahem)은 글자가 네모로 나온다. 그래서 맥의 Apple SD 산돌고딕 Neo 를 'Roboto' 로,
 // Flutter SDK 의 Material 아이콘 글꼴을 'MaterialIcons' 로 등록한다. FilledButton 등 일부 글자는 그래도 네모일 수 있다.
 // 찍은 PNG 는 커밋하지 않는다(test/goldens/ 를 .gitignore 에). 지도 타일처럼 네트워크가 필요한 것은 가짜로 바꿔 끼운다.
 @Tags(['screenshot'])
@@ -19,8 +19,8 @@ Future<void> _font(String family, String path) async {
 }
 
 Future<void> loadFonts() async {
-  final sdk = Platform.environment['FLUTTER_ROOT'] ?? '${Platform.environment['HOME']}/toolchain/flutter';
-  await _font('Roboto', '/mnt/c/Windows/Fonts/malgun.ttf');
+  final sdk = Platform.environment['FLUTTER_ROOT'] ?? '/opt/homebrew/share/flutter';
+  await _font('Roboto', '/System/Library/Fonts/AppleSDGothicNeo.ttc');
   await _font('MaterialIcons', '$sdk/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
 }
 

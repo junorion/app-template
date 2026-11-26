@@ -1,9 +1,9 @@
 import java.util.Properties
 
 // 업로드 키. 저장소 밖 ~/keystores/myapp-upload.jks — android/key.properties(gitignore)가 가리킨다:
-//   storeFile=/home/noble/keystores/myapp-upload.jks
+//   storeFile=/Users/<사용자>/keystores/myapp-upload.jks
 //   keyAlias=myapp-upload
-//   passwordFile=/home/noble/keystores/myapp-upload.password.txt
+//   passwordFile=/Users/<사용자>/keystores/myapp-upload.password.txt
 // 없으면 release 도 디버그 키로 서명한다(키를 만들기 전, 다른 PC 에서 빌드만 해 볼 때).
 val keyProps = Properties().apply {
     val f = rootProject.file("key.properties")

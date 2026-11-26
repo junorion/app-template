@@ -9,8 +9,8 @@ description: Google Play 출시 준비 — 요건(테스터 12명×14일, target
 
 | 앱 종류 | 견본 | 특히 볼 것 |
 |---|---|---|
-| 오프라인 웹앱(WebView), 권한·수집 없음 | 스도쿠 `/home/noble/app_development/sudoku/store/` | 데이터 보안 "수집 안 함", 웹 촬영대 `shots.html`·`capture.sh` |
-| Flutter, 위치·센서·백그라운드·광고 | 톡톡런 `/home/noble/app_development/running/store/` | 데이터 보안 항목별 표, 포그라운드 서비스·건강 앱 신고, 광고·광고 ID, 지도 키 SHA-1, 공개 방침 저장소 |
+| 오프라인 웹앱(WebView), 권한·수집 없음 | 스도쿠 `~/app_development/sudoku/store/` | 데이터 보안 "수집 안 함", 웹 촬영대 `shots.html`·`capture.sh` |
+| Flutter, 위치·센서·백그라운드·광고 | 톡톡런 `~/app_development/running/store/` | 데이터 보안 항목별 표, 포그라운드 서비스·건강 앱 신고, 광고·광고 ID, 지도 키 SHA-1, 공개 방침 저장소 |
 
 두 견본 모두 `PUBLISHING.md`(콘솔 단계별 절차), `LISTING.md`(문안·설문 답), `TESTERS.md`(테스터 모집·안내문),
 `graphic.html`(그래픽 이미지 1024×500)이 있다. 톡톡런 `TESTERS.md` 가 더 최신이다.
@@ -95,7 +95,7 @@ R=.claude/skills/device/scripts/record.sh
 $R start <앱-id>-fgs-mediaPlayback      # 화면 켜 둠 + 기기 안에서 녹화 시작
 # device/scripts/phone.sh tap·shot, adb shell input keyevent KEYCODE_HOME 등으로 조작
 $R stop  <앱-id>-fgs-mediaPlayback      # → C:\Users\junor\apk-share\fgs-videos\, 화면 설정 되돌림
-$R frames /mnt/c/Users/junor/apk-share/fgs-videos/<앱-id>-fgs-mediaPlayback.mp4   # 장면 모아 보기
+$R frames ~/apk-share/fgs-videos/<앱-id>-fgs-mediaPlayback.mp4   # 장면 모아 보기
 ```
 
 찍기 전에 할 것과 함정(톡톡런, 2026-11-15):

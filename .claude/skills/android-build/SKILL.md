@@ -1,19 +1,19 @@
 ---
 name: android-build
-description: 웹앱을 감싼 WebView APK/AAB 를 빌드·점검하고 실기기에 보낼 준비를 한다 — JDK·SDK 경로, 디버그/릴리스 서명, versionCode, aapt 정적 점검. 에뮬레이터는 쓸 수 없다. APK 를 만들거나 안드로이드 쪽을 고칠 때 쓴다.
+description: 웹앱을 감싼 WebView APK/AAB 를 빌드·점검하고 실기기에 보낼 준비를 한다 — JDK·SDK 경로, 디버그/릴리스 서명, versionCode, aapt 정적 점검, 에뮬레이터. APK 를 만들거나 안드로이드 쪽을 고칠 때 쓴다.
 ---
 
 # 안드로이드 빌드 (WebView 래퍼)
 
-## 환경 (sudo 없이 홈에 설치됨)
+## 환경 (Homebrew 로 설치, ~/.zshrc 에 JAVA_HOME·ANDROID_HOME)
 
 ```sh
-export JAVA_HOME=~/toolchain/jdk-17.0.20.1+1      # PATH 에 java 가 없어 매번 필요
+export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home   # Homebrew openjdk@17, ~/.zshrc 에 있음
 cd android
-[ -f local.properties ] || echo "sdk.dir=$HOME/Android/sdk" > local.properties   # .gitignore 됨
+[ -f local.properties ] || echo "sdk.dir=$ANDROID_HOME" > local.properties   # .gitignore 됨
 ```
-SDK: `~/Android/sdk` (build-tools 의 `aapt` 로 점검). Gradle 은 wrapper(`./gradlew`)를 쓴다.
-**에뮬레이터는 못 쓴다** (`/dev/kvm` 권한 없음) → 정적 점검 + 실기기.
+SDK: `$ANDROID_HOME` = `~/Library/Android/sdk` (build-tools 의 `aapt` 로 점검). Gradle 은 wrapper(`./gradlew`)를 쓴다.
+맥에서는 에뮬레이터를 쓸 수 있다(arm64 이미지) → 정적 점검 + 에뮬레이터, 진동·센서는 실기기(`device`).
 
 ## 빌드
 
@@ -43,7 +43,7 @@ SDK: `~/Android/sdk` (build-tools 의 `aapt` 로 점검). Gradle 은 wrapper(`./
   ```
 - `android/keystore.properties` (`.gitignore` 됨 — 커밋 전 `git status` 로 다시 확인):
   ```
-  storeFile=/home/noble/keystores/<앱-id>-upload.jks
+  storeFile=/Users/<사용자>/keystores/<앱-id>-upload.jks
   storePassword=...
   keyAlias=<앱-id>-upload
   keyPassword=...
@@ -58,7 +58,7 @@ Play 에 올리거나 기기에 업데이트로 설치할 때마다 `app/build.g
 ## 정적 점검 (빌드 후 매번)
 
 ```sh
-AAPT=$(ls -d ~/Android/sdk/build-tools/*/ | tail -1)aapt
+AAPT=$(ls -d $ANDROID_HOME/build-tools/*/ | tail -1)aapt
 $AAPT dump badging <apk> | grep -E "^package|application-label|sdkVersion|targetSdk"
 unzip -l <apk> | grep -E "assets/|mipmap"
 ```
