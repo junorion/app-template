@@ -9,7 +9,8 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 [ $# -ge 3 ] || { sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
-icon=$(realpath "$1"); fg=$(realpath "$2"); res=$(realpath -m "$3"); bg=${4:-#FFFFFF}; stat=${5:-ic_stat_app}
+icon=$(realpath "$1"); fg=$(realpath "$2"); bg=${4:-#FFFFFF}; stat=${5:-ic_stat_app}
+mkdir -p "$3"; res=$(cd "$3" && pwd)   # macOS realpath 에는 -m 이 없다
 tmp=$(mktemp -d)
 bash "$here/render_icon.sh" "$icon" "$(dirname "$icon")"
 mkdir -p "$tmp/fg" && bash "$here/render_icon.sh" "$fg" "$tmp/fg"

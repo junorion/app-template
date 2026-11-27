@@ -18,7 +18,7 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 shot="$here/shot.sh"
 cap=$(realpath "${1:?문구 파일이 필요합니다}")
-raw=$(realpath "${2:-$(dirname "$cap")/raw}"); out=$(realpath -m "${3:-$(dirname "$cap")}")
+raw=$(realpath "${2:-$(dirname "$cap")/raw}"); o=${3:-$(dirname "$cap")}; mkdir -p "$o"; out=$(cd "$o" && pwd)   # macOS realpath 에는 -m 이 없다
 suffix=$(basename "$cap" .txt | sed -n 's/^captions-\(.*\)$/\1-/p')
 mkdir -p "$out"; n=0
 while IFS='|' read -r f t s; do

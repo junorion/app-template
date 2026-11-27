@@ -91,7 +91,7 @@ Play 규격: 각 변 320–3840px, 긴 변이 짧은 변의 2배 이하. 폰 원
 R=.claude/skills/device/scripts/record.sh
 $R start <앱-id>-fgs-mediaPlayback      # 화면 켜 둠 + 기기 안에서 녹화 시작
 # device/scripts/phone.sh tap·shot, adb shell input keyevent KEYCODE_HOME 등으로 조작
-$R stop  <앱-id>-fgs-mediaPlayback      # → C:\Users\junor\apk-share\fgs-videos\, 화면 설정 되돌림
+$R stop  <앱-id>-fgs-mediaPlayback      # → ~/apk-share/fgs-videos/, 화면 설정 되돌림
 $R frames ~/apk-share/fgs-videos/<앱-id>-fgs-mediaPlayback.mp4   # 장면 모아 보기
 ```
 
