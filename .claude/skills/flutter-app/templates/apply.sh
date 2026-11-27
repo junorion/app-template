@@ -23,7 +23,8 @@ xml android/app/src/prod/res/values/strings.xml "$en"
 xml android/app/src/prod/res/values-ko/strings.xml "$ko"
 xml android/app/src/dev/res/values/strings.xml "$en Dev"
 xml android/app/src/dev/res/values-ko/strings.xml "$ko Dev"
-sed -i 's/android:label="[^"]*"/android:label="@string\/app_name"/' android/app/src/main/AndroidManifest.xml
+# macOS 기본 sed(BSD)는 sed -i 가 GNU 와 달라 perl 로 바꾼다
+perl -pi -e 's/android:label="[^"]*"/android:label="\@string\/app_name"/' android/app/src/main/AndroidManifest.xml
 
 grep -q 'exclude:' analysis_options.yaml || cat >> analysis_options.yaml <<'YAML'
 

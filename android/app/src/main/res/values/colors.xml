@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- 앱이 그려지기 전 창 배경. 웹 앱의 배경 토큰(bg)과 맞춰 흰 화면 번쩍임을 막는다. -->
-    <color name="app_background">#14161c</color>
-</resources>

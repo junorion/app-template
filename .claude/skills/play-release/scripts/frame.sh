@@ -9,14 +9,14 @@
 #
 # 환경 변수
 #   TOP / BOTTOM   원본에서 잘라 낼 상태바·내비게이션 바 높이(px). 기본 80 / 126 (갤럭시 A32 1080×2400)
-#                  웹 화면(web-verify shot.sh)처럼 바가 없는 원본은 TOP=0 BOTTOM=0
+#                  골든 스크린샷·shot.sh 처럼 바가 없는 원본은 TOP=0 BOTTOM=0
 #   ACCENT BG INK  부제 색, 바탕색, 제목 색 (앱 색에 맞춘다)
 #
 # 원본 찍기: device 스킬 `phone.sh shot store/raw/1-ready.png` (store/raw/ 는 gitignore 해 둔다 —
 # 지도·개인 기록이 찍힐 수 있다)
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-shot="$here/../../web-verify/scripts/shot.sh"
+shot="$here/shot.sh"
 cap=$(realpath "${1:?문구 파일이 필요합니다}")
 raw=$(realpath "${2:-$(dirname "$cap")/raw}"); out=$(realpath -m "${3:-$(dirname "$cap")}")
 suffix=$(basename "$cap" .txt | sed -n 's/^captions-\(.*\)$/\1-/p')

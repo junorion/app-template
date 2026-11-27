@@ -78,4 +78,4 @@ $R frames <mp4> [1,4,7]    # 여러 시점 장면을 한 장으로 → Read 로 
 ## 로그
 
 `$P log <패키지>` 는 앱이 실행 중이어야 한다. 시작하자마자 죽는 앱은 `adb logcat -v time -d | grep -E 'FATAL|AndroidRuntime' -A 20`
-으로 마지막 충돌을 본다. 릴리스 빌드에서만 죽으면 R8 축소부터 의심한다(`android-build`, `flutter-app`).
+으로 마지막 충돌을 본다. 릴리스 빌드에서만 죽으면 R8 축소부터 의심한다(`flutter-app`).

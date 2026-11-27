@@ -9,7 +9,7 @@ description: Google Play 출시 준비 — 요건(테스터 12명×14일, target
 
 | 앱 종류 | 견본 | 특히 볼 것 |
 |---|---|---|
-| 오프라인 웹앱(WebView), 권한·수집 없음 | 스도쿠 `~/app_development/sudoku/store/` | 데이터 보안 "수집 안 함", 웹 촬영대 `shots.html`·`capture.sh` |
+| 권한·수집 없는 오프라인 앱 | 스도쿠 `~/app_development/sudoku/store/` (WebView 시절 앱) | 데이터 보안 "수집 안 함" 답, 문안 |
 | Flutter, 위치·센서·백그라운드·광고 | 톡톡런 `~/app_development/running/store/` | 데이터 보안 항목별 표, 포그라운드 서비스·건강 앱 신고, 광고·광고 ID, 지도 키 SHA-1, 공개 방침 저장소 |
 
 두 견본 모두 `PUBLISHING.md`(콘솔 단계별 절차), `LISTING.md`(문안·설문 답), `TESTERS.md`(테스터 모집·안내문),
@@ -28,12 +28,12 @@ description: Google Play 출시 준비 — 요건(테스터 12명×14일, target
 
 | 항목 | 규격 / 방법 |
 |---|---|
-| AAB | 웹앱 `./gradlew bundleRelease` (`android-build`) / Flutter `flutter build appbundle` (`flutter-app`), 업로드 키 서명, versionCode 증가 |
-| 앱 아이콘 | 512×512 **32비트 PNG(알파 포함)** — `icon-512.png` (`app-icon`, Flutter 는 안드로이드 아이콘도) |
-| 그래픽 이미지 | 1024×500 PNG — HTML 로 그려 `web-verify/scripts/shot.sh graphic.html out.png 1024 500` |
+| AAB | `flutter build appbundle --release --flavor prod` (`flutter-app`), 업로드 키 서명, `pubspec.yaml` 버전 코드 증가 |
+| 앱 아이콘 | 512×512 **32비트 PNG(알파 포함)** — `store/icon-512.png` (`app-icon`) |
+| 그래픽 이미지 | 1024×500 PNG — HTML 로 그려 `scripts/shot.sh store/graphic.html store/graphic.png 1024 500` |
 | 휴대전화 스크린샷 | 2~8장, 1080×1920(9:16). 원본을 찍고 `scripts/frame.sh` 로 제목·부제를 얹는다 (아래) |
 | 문안 | 앱 이름(30자), 짧은 설명(80자), 자세한 설명(4000자) — 한국어·영어 |
-| 개인정보처리방침 | 공개 Pages 주소. 앱 저장소가 비공개면 `<앱-id>-privacy` 공개 저장소 (아래) |
+| 개인정보처리방침 | 공개 Pages 주소. 앱 저장소는 비공개라 `<앱-id>-privacy` 공개 저장소 (아래) |
 | 콘텐츠 등급·데이터 보안·타겟층 | 설문 답을 `store/LISTING.md` 에 미리 적어 둔다 |
 | 포그라운드 서비스 영상 | FGS 를 쓰는 앱만. 종류마다 하나씩, YouTube 일부 공개 링크 (아래) |
 | 광고 | 광고 있는 앱만 — 광고·광고 ID 신고, 데이터 보안, `app-ads.txt` (`ads`) |
@@ -45,9 +45,7 @@ description: Google Play 출시 준비 — 요건(테스터 12명×14일, target
 Play Console 의 데이터 보안 답도 함께 바꾼다(광고는 `ads`). 배포 후 `curl` 로 200 을 확인한다.
 
 **어디에 두나** — Play 심사자가 열 수 있는 공개 주소여야 한다.
-- 앱 저장소가 **공개**(웹앱): 저장소 루트 `privacy.html` 을 Pages 로 → `https://junorion.github.io/<앱-id>/privacy.html`.
-  문의처는 앱 저장소(`https://github.com/junorion/<앱-id>`).
-- 앱 저장소가 **비공개**(Flutter 앱 등): Pages 를 쓸 수 없으니 방침만 담은 공개 저장소를 따로 만든다.
+- 앱 저장소는 **비공개**가 기본이다. Pages 를 쓸 수 없으니 방침만 담은 공개 저장소를 따로 만든다.
   ```sh
   gh repo create junorion/<앱-id>-privacy --public -d "<앱 이름> 개인정보처리방침"
   # privacy.html 하나(+ README) 를 커밋·push 한 뒤
@@ -67,8 +65,7 @@ Play 규격: 각 변 320–3840px, 긴 변이 짧은 변의 2배 이하. 폰 원
 1. **원본 찍기** — 둘 중 하나.
    - 실기기: `device` 스킬 `phone.sh shot store/raw/1-ready.png`. 실제 데이터가 있어야 그럴듯한 화면
      (러닝 기록, 지도)은 사용자가 실제로 쓴 뒤 찍는다. 시험 광고·다른 앱 알림이 없는 빌드·상태로.
-   - 웹앱: 앱 상태를 심는 촬영대 페이지를 만들어 `web-verify` 의 `shot.sh` 로 찍는다
-     (예: 스도쿠 `store/shots.html` — 실제 조작만으로 장면을 만든다).
+   - 골든 스크린샷: `flutter-app` 의 골든 테스트로 상태를 심어 찍는다(바가 없으니 틀 씌울 때 `TOP=0 BOTTOM=0`).
    - `store/raw/` 는 `.gitignore` 에 넣는다. 지도에 집·동네가 보이면 공개해도 되는지 사용자에게 묻는다.
 2. **문구** — `store/captions.txt`(영어는 `captions-en.txt`), 한 줄에 `원본이름|제목|부제`.
    첫 두 장이 검색 결과에 보이니 앱의 핵심 두 가지를 앞에 둔다.
@@ -76,7 +73,7 @@ Play 규격: 각 변 320–3840px, 긴 변이 짧은 변의 2배 이하. 폰 원
    ```bash
    F=.claude/skills/play-release/scripts/frame.sh
    ACCENT='#2E9E5B' $F store/captions.txt              # 폰 원본(A32: 위 80·아래 126 px 자름)
-   TOP=0 BOTTOM=0 $F store/captions-en.txt store/raw-en # 바가 없는 웹 화면 원본
+   TOP=0 BOTTOM=0 $F store/captions-en.txt store/raw-en # 바가 없는 골든 스크린샷 원본
    ```
    → `store/screenshot-1.png …`(영어는 `screenshot-en-1.png …`). 다른 기종은 상태바·내비게이션 바 높이를 재서 `TOP`·`BOTTOM` 으로.
 4. 결과를 한 장에 모아 Read 로 보고, 레이아웃이 정해지면 사용자에게 보여 고르게 한다.
@@ -122,7 +119,7 @@ Play Console 작업은 대신 할 수 없다. `store/PUBLISHING.md` 를 앱에 �
 
 ## 출시 후 업데이트
 
-versionCode 올림(Flutter 는 `pubspec.yaml` 의 `+` 뒤) → AAB 빌드(`android-build` / `flutter-app`, 광고 앱이면
+versionCode 올림(Flutter 는 `pubspec.yaml` 의 `+` 뒤) → AAB 빌드(`flutter-app`, 광고 앱이면
 `AD_SLOT=live` — `ads`) → 콘솔에서 같은 트랙에 새 버전 → 출시 노트(ko/en).
 권한이나 수집 항목이 바뀌면 데이터 보안·개인정보처리방침(두 곳에 있으면 둘 다)을 같이 고친다.
 포그라운드 서비스 종류가 바뀌거나 알림 모양이 크게 바뀌면 신고 영상도 다시 찍는다.

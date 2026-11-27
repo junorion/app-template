@@ -1,12 +1,13 @@
 ---
 name: flutter-app
-description: Flutter 앱을 시작하고 빌드한다 — flutter create 후 apply.sh 로 prod/dev flavor·업로드 키·시험폰용 디버그 서명·앱 이름 리소스를 입히고, 시험폰 APK·Play AAB 를 만들며, 골든 테스트로 화면 스크린샷을 찍는다. 백그라운드 위치·센서·오디오처럼 네이티브 기능이 많은 앱에 쓴다.
+description: Flutter 앱을 시작하고 빌드한다 — flutter create 후 apply.sh 로 prod/dev flavor·업로드 키·시험폰용 디버그 서명·앱 이름 리소스를 입히고, 시험폰 APK·Play AAB 를 만들며, 골든 테스트로 화면 스크린샷을 찍는다. 모든 앱의 빌드·서명·버전을 다룰 때 쓴다.
 ---
 
 # Flutter 앱
 
-톡톡런(`running/app`)에서 정한 것을 뼈대로 만들었다. 웹앱(단일 HTML + WebView)으로 안 되는 것
-(화면이 꺼진 채 위치·소리, 센서, 잠금 화면)이 핵심이면 Flutter 로 한다. 종류는 `new-app` 에서 정한다.
+모든 앱은 Flutter 하나로 Android·iOS 를 함께 만든다. 톡톡런(`running/app`)에서 정한 것을 뼈대로 만들었다.
+플랫폼마다 다르게 처리해야 하는 것은 `CLAUDE.md` 의 "플랫폼 차이" 절을 따른다.
+새 앱은 `init.sh` 가 이 스킬의 "시작" 단계를 대신 해 준다(`new-app`).
 
 ## 환경
 
@@ -46,8 +47,16 @@ cd app && flutter analyze && flutter test
   디버그 지문: `$JAVA_HOME/bin/keytool -list -v -keystore ~/.android/debug.keystore -storepass android | grep SHA1`.
 - 버전은 `pubspec.yaml` 의 `version: 1.0.0+1` (이름+코드). Play 에 올릴 때마다 `+` 뒤 숫자를 올린다.
   시험 APK 는 버전을 올리지 않고 고정 이름(`<앱-id>.apk`)으로 공유한다.
-- 업로드 키 만들기는 `android-build` 의 서명 절과 같다(`~/keystores/<앱-id>-upload.jks`, 비밀번호 파일 600).
-  `android/key.properties` 는 `storeFile=`, `keyAlias=`, `passwordFile=` 세 줄. 키를 만들면 사용자에게 백업을 권한다.
+- 업로드 키는 저장소 밖 `~/keystores/<앱-id>-upload.jks`, 비밀번호는 `~/keystores/<앱-id>-upload.password.txt`(권한 600):
+  ```sh
+  mkdir -p ~/keystores && chmod 700 ~/keystores
+  PW=$(openssl rand -base64 24 | tr -d '/+=' | cut -c1-24)
+  printf '%s\n' "$PW" > ~/keystores/<앱-id>-upload.password.txt && chmod 600 ~/keystores/<앱-id>-upload.password.txt
+  $JAVA_HOME/bin/keytool -genkeypair -keystore ~/keystores/<앱-id>-upload.jks -alias <앱-id>-upload \
+    -keyalg RSA -keysize 4096 -validity 10000 -storepass "$PW" -keypass "$PW" -dname "CN=junorion"
+  ```
+  `android/key.properties` 는 `storeFile=`, `keyAlias=`, `passwordFile=` 세 줄(`.gitignore` 됨 — 커밋 전 `git status` 로 확인).
+  **업로드 키를 잃으면 그 앱은 업데이트할 수 없다.** 만들면 사용자에게 백업을 권한다.
 - 빌드 뒤 정적 점검: `aapt dump badging <apk> | grep -E "^package|application-label|targetSdk"`, 서명은
   `apksigner verify --print-certs <apk> | grep DN` (build-tools 안, `JAVA_HOME` 필요. 디버그면 `CN=Android Debug`).
   `keytool -printcert -jarfile` 은 v2 서명만 있는 APK 를 못 읽는다.

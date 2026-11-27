@@ -1,7 +1,8 @@
 # 작업 규칙
 
 junorion 의 앱 개발 템플릿([app-template](https://github.com/junorion/app-template))에서
-만든 저장소다. 앱 하나 = 저장소 하나. 로컬 위치는 `~/app_development/<앱-id>/`.
+만든 저장소다. 앱 하나 = 저장소 하나. 로컬 위치는 `~/app_development/<앱-id>/` (맥미니).
+모든 앱은 **Flutter 하나로 Android·iOS 를 함께** 만든다. 플랫폼마다 달라야 하는 것만 따로 처리한다("플랫폼 차이" 절).
 
 ## 언어
 
@@ -14,11 +15,9 @@ junorion 의 앱 개발 템플릿([app-template](https://github.com/junorion/app
 
 | 경로 | 내용 |
 |---|---|
-| `index.html` | 앱 전체. 단일 HTML(인라인 CSS/JS/SVG), 외부 요청 없음, `file://` 로도 돈다 |
-| `manifest.webmanifest`, `sw.js` | PWA. 앱 파일을 바꾸면 `sw.js` 의 `CACHE` 버전을 올린다 |
-| `icon.html` → `icon-512.png`, `icon-192.png` | 아이콘 원본과 산출물 (`app-icon` skill) |
-| `android/` | WebView APK. 웹 파일은 빌드 때 복사해 쓰고 사본을 커밋하지 않는다 |
-| `test/` | Node 스텁 테스트 (`node test/run.js`). 프레임워크 없음 |
+| `app/` | Flutter 프로젝트 (`flutter create` + `flutter-app` 의 `apply.sh`). `lib/` 이 앱 전체, `android/`·`ios/` 는 플랫폼 껍데기 |
+| `app/test/` | `flutter test` — 로직 테스트, 골든 스크린샷(`screenshot_test.dart`) |
+| `store/` | 아이콘 원본 `icon.html`(`app-icon`), 스토어 자료·출시 문서(`play-release`) |
 | `BACKLOG.md` | 작은 할 일 목록 |
 | `PRODUCT.md` | 앱이 무엇이고 누구를 위한 것인지 (`define-product` 가 만든다) |
 | `docs/specs/<slug>/spec.md` | 기능 덩어리 하나의 확정된 스펙과 인수 기준 (`shape-idea` 가 만든다) |
@@ -27,9 +26,6 @@ junorion 의 앱 개발 템플릿([app-template](https://github.com/junorion/app
 | `GLOSSARY.md` | 이 앱에서 정한 용어 (`project-knowledge`) |
 
 `PRODUCT.md` 와 `docs/` 는 처음부터 만들어 두지 않는다. 해당 skill 이 필요할 때 만든다.
-
-Flutter 처럼 웹이 아닌 앱이면 `index.html`·`sw.js`·`android/`·`test/` 를 지우고
-`flutter create` 로 만든 프로젝트를 `app/` 에 둔다(`flutter-app` skill). 이 문서와 skill 은 그대로 쓴다.
 
 ## 아키텍처 원칙
 
@@ -63,9 +59,10 @@ Flutter 처럼 웹이 아닌 앱이면 `index.html`·`sw.js`·`android/`·`test/
 혼자 만드는 앱이다. 동작하는 결과가 코드 완결성보다 우선이고, 품질은 실제로 돌려 본 결과로 증명한다.
 skill 본문이 더 강한 리뷰를 요구해도 이 예산이 우선한다.
 
-- 화면 변경은 `web-verify` 로 라이트·다크 스크린샷을 눈으로 확인하고, 로직 변경은 `node test/run.js`.
-  실기기에서만 볼 수 있는 것(터치 감, 진동, 설치 메뉴, 위치·카메라 권한)은 그렇다고 밝히고
-  사용자에게 확인을 부탁한다.
+- 커밋 전 `app/` 에서 `flutter analyze` 와 `flutter test`. 화면 변경은 골든 스크린샷(`flutter-app`)으로
+  라이트·다크, 한국어·영어를 눈으로 확인한다.
+- 실기기에서만 볼 수 있는 것(터치 감, 진동, 권한 창, 백그라운드 동작, iOS 제스처)은 그렇다고 밝히고
+  사용자에게 확인을 부탁한다. 한 플랫폼에서만 확인했으면 어느 쪽인지 적는다.
 - 자동 코드 리뷰는 `implement` 한 번에 최대 1회, `code-review low` 로만 돌린다.
   리뷰어를 부를 수 없으면 그 사실만 적고 완료로 본다.
 - 지적 중 인수 기준을 깨거나 주 경로가 실제로 깨지는 것만 고친다. 나머지는
@@ -85,29 +82,37 @@ skill 본문이 더 강한 리뷰를 요구해도 이 예산이 우선한다.
 ## 디자인 원칙
 
 - 앱마다 이름·성격에 맞는 방향을 먼저 정한다. 이전 앱의 스타일을 기본값으로 삼지 않는다.
-- 이모지·유니코드 글리프 금지. 아이콘은 인라인 SVG.
-- 색은 `:root` 토큰으로만. 라이트/다크 둘 다 확인하고, 커밋 전 정의되지 않은 토큰과
-  잘못된 색 값(`#5a6party` 같은 오타는 브라우저가 조용히 무시한다)을 훑는다.
-- 상태가 바뀔 때 `innerHTML` 을 통째로 다시 쓰지 말고 DOM 을 유지한 채 클래스만 바꾼다.
-  그래야 CSS 전이가 산다.
+- 이모지·유니코드 글리프 금지(기기마다 달라 보인다). 아이콘은 앱에 넣은 SVG·아이콘 글꼴·`CustomPainter`.
+- 색·글꼴·간격은 `ThemeData`·`ThemeExtension` 토큰으로만. 위젯에 `Color(0x…)` 를 직접 쓰지 않는다.
+  라이트/다크 둘 다 확인한다.
+- 상태가 바뀔 때 위젯을 통째로 갈아 끼우지 말고 암시적 애니메이션(`AnimatedContainer` 등)과 안정된 `key` 로
+  전이를 살린다.
 - loading, empty, error, disabled 상태를 정상 화면과 함께 설계한다.
-- 터치 대상 44px 이상, `prefers-reduced-motion` 존중, 짧은 진동 피드백(`haptic()`).
-- APK 는 edge-to-edge 로 그려지므로 `env(safe-area-inset-*)` 로 시스템 바를 피한다.
+- 터치 대상 48dp 이상, `MediaQuery.disableAnimations` 존중, 짧은 진동 피드백(`HapticFeedback`).
+- 화면은 `SafeArea` 로 상태바·노치·홈 인디케이터·내비게이션 바를 피한다.
+- 기본은 두 플랫폼에서 같은 모양. OS 가 모양을 정하는 UI(시스템 시트, 알림 카드)보다 Flutter 화면을 고른다.
 
-## WebView(APK) 와 Chrome 의 차이
+## 플랫폼 차이
 
-- `navigator.vibrate` 없음 → `MainActivity` 가 네이티브 진동으로 갈아끼운다 (웹 코드는 그대로).
-- service worker 등록 안 됨 (`file:///android_asset`) → `sw.js` 는 APK 에 넣지 않는다.
-- 뒤로 가기 → 웹의 `window.onAndroidBack()` 이 `true` 를 돌려주면 앱을 닫지 않는다.
-  오버레이를 쓰면 여기서 닫는다.
-- WebView 에 없는 기능은 `index.html` 을 고치지 말고 안드로이드 쪽(JS 인터페이스 +
-  `evaluateJavascript`)에서 메꾼다. 그래야 웹 버전이 영향을 받지 않는다.
+기본은 공통 Dart 코드 하나다. 플랫폼마다 달라야 할 때만 아래 순서로 처리한다.
+
+1. 공식·검증된 플러그인이 있으면 쓴다(광고, 결제, 권한, 알림 등).
+2. 없으면 `lib/platform/<기능>/` 에 공개 API 를 두고, 그 안에서 `MethodChannel` 로 `android/`(Kotlin)·`ios/`(Swift)
+   구현을 부른다. 화면 코드 곳곳에 `Platform.isIOS` 분기를 흩뿌리지 않는다.
+3. 처리한 플랫폼 이슈와 이유는 `docs/decisions/` 에 남긴다(`project-knowledge`).
+
+자주 걸리는 차이:
+- **권한 문구**: iOS 는 `Info.plist` 의 `NS…UsageDescription` 이 없으면 권한을 요청하는 순간 앱이 죽고 심사에서 거절된다.
+  Android 는 `AndroidManifest.xml`. 권한을 더하면 둘 다 고친다.
+- **뒤로 가기**: Android 는 시스템 뒤로 가기(`PopScope`), iOS 는 화면 가장자리 스와이프. 둘 다 확인한다.
+- **결제·광고**: 디지털 상품은 각 스토어 인앱결제만 된다. iOS 광고는 ATT(추적 동의) 창이 필요하다(`ads`).
+- **백그라운드 동작**: Android 는 포그라운드 서비스와 Play 신고, iOS 는 Background Modes 와 심사 설명이 따로 필요하다.
 
 ## skill
 
 | 묶음 | skill |
 |---|---|
-| 앱 공통 | `new-app` `web-verify` `android-build` `device` `flutter-app` `app-icon` `play-release` `ads` |
+| 앱 공통 | `new-app` `flutter-app` `device` `app-icon` `play-release` `ads` |
 | 개발 흐름 | `define-product` `shape-idea` `split-into-tasks` `implement` `babysit-specs` `human-review` |
 | 지식·도구 | `project-knowledge` `maintain-project-context` `tdd` `build-prototype` `explain-visually` `commit` |
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 안드로이드 네이티브 아이콘을 모두 만든다 (Flutter 앱, 또는 WebView 앱에서 적응형 아이콘을 따로 줄 때).
+# 안드로이드 네이티브 아이콘을 모두 만든다 (Flutter 앱).
 #
 #   android_icons.sh <icon.html> <icon-foreground.html> <res 폴더> [바탕색=#FFFFFF] [상태바 이름=ic_stat_app]
 #

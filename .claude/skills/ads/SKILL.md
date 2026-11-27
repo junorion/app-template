@@ -1,11 +1,11 @@
 ---
 name: ads
-description: 앱에 AdMob 배너 광고를 붙이고 출시 서류까지 맞춘다 — WebView 앱(네이티브 AdView 를 웹 자리에 겹침)·Flutter 앱(google_mobile_ads) 견본, 시험/실제 광고 빌드 구분, 동의(UMP), R8 규칙, app-ads.txt, 개인정보처리방침·데이터 보안 답. 광고를 넣거나 광고 있는 앱을 출시할 때 쓴다.
+description: 앱에 AdMob 배너 광고를 붙이고 출시 서류까지 맞춘다 — Flutter 앱(google_mobile_ads) 견본, 시험/실제 광고 빌드 구분, 동의(UMP), R8 규칙, app-ads.txt, 개인정보처리방침·데이터 보안 답. 광고를 넣거나 광고 있는 앱을 출시할 때 쓴다.
 ---
 
 # 광고 (AdMob 배너)
 
-스도쿠(WebView, `tier2-ads` 브랜치)와 톡톡런(Flutter)에서 한 것을 정리했다.
+톡톡런(Flutter)에서 한 것을 정리했다. WebView 앱 방식은 스도쿠 `tier2-ads` 브랜치와 이 템플릿의 git 기록에 남아 있다.
 **광고를 넣는 것은 되돌리기 어려운 결정이다**(출시 서류가 전부 바뀐다). 사용자에게 먼저 확인받는다.
 
 ## 원칙
@@ -33,31 +33,6 @@ description: 앱에 AdMob 배너 광고를 붙이고 출시 서류까지 맞춘�
    flutter build appbundle --release --flavor prod --dart-define=AD_SLOT=live   # Play 업로드만
    ```
    AAB 를 만들 때 `AD_SLOT=live` 를 빠뜨리면 시험 광고가 출시된다. 출시 문서의 업데이트 절에 명령을 그대로 적어 둔다.
-
-## WebView 앱
-
-광고를 웹 페이지 안에 넣지 않는다(AdSense 는 앱 WebView 에서 금지). WebView 위에 네이티브 `AdView` 를 겹치고,
-웹은 "어디에, 지금 보여도 되는지" 만 알려 준다. 견본: `templates/Ads.java` (스도쿠).
-1. `app/build.gradle`: `implementation "com.google.android.gms:play-services-ads:<최신>"`,
-   `buildFeatures { buildConfig true }`, defaultConfig 에
-   `manifestPlaceholders = [admobAppId: "…"]`, `buildConfigField "String", "BANNER_AD_UNIT", '"…"'`.
-   시험·실제를 빌드 옵션으로 가르려면 `project.hasProperty("liveAds")` 로 두 값을 고른다.
-2. 매니페스트: `INTERNET` 권한, `<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="${admobAppId}"/>`.
-3. `MainActivity`: 루트를 `FrameLayout` 으로 감싸 WebView 위에 `ads = new Ads(this, root)`,
-   `web.addJavascriptInterface(ads, "AppAds")`, `onPause/onResume/onDestroy` 에서 `ads.pause()/resume()/destroy()`.
-4. 웹(`index.html`) — 브라우저에는 `AppAds` 가 없어 아무 일도 안 한다:
-   ```js
-   function syncAd() {
-     if (!window.AppAds) return;
-     const r = document.getElementById("adSlot").getBoundingClientRect();
-     const show = /* 광고를 보여도 되는 화면인가 */ && r.width > 0 && r.height > 0;
-     try { show ? AppAds.place(r.left, r.top, r.width, r.height) : AppAds.hide(); } catch (e) {}
-   }
-   addEventListener("resize", () => requestAnimationFrame(syncAd));
-   // 화면 전환·오버레이 열고 닫을 때도 syncAd()
-   ```
-   `#adSlot` 은 높이 50px 이상 빈 칸. viewport 가 `device-width` 라 CSS 픽셀 = dp 이다.
-5. 축소(`minifyEnabled`)를 켜면 JS 인터페이스 메서드가 지워지지 않게 keep 규칙과 위 WorkManager 규칙을 함께 넣는다.
 
 ## AdMob 콘솔 (사용자 몫, PC 브라우저)
 
